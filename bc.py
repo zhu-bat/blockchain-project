@@ -2,7 +2,39 @@ import hashlib
 import json
 import requests
 from time import time
-        
+from urllib.parse import urlparse
+
+
+class Block:
+    def __init__(self, index, time, transactions, proof, previous_hash):
+        self.index = index
+        self.timestamp = time
+        self.transactions = transactions
+        self.proof = proof
+        self.previous_hash = previous_hash
+
+    def hash(self):
+        block_string = json.dumps(self, sort_keys=True).encode()
+        return hashlib.sha256(block_string).hexdigest    
+
+    def to_json(self):
+        return {
+            'index': self.index,
+            'timestamp': self.timestamp,
+            'transactions': [t.to_json() for t in self.transactions],
+            'proof': self.proof,
+            'previous_hash': self.previous_hash,
+        }
+    
+class Transaction:
+    def __init__(self, sender, recipient, amount):
+        self.sender = sender
+        self.recipient = recipient
+        self.amount = amount
+
+    def to_json(self):
+        return vars(self).copy()
+    
 class Blockchain:
 
     def __init__(self):
@@ -24,13 +56,13 @@ class Blockchain:
         Returns:
             Block: New Block
         """
-        block = {
-            'index': len(self.chain) + 1,
-            'timestamp': time(),
-            'transactions': self.current_transactions,
-            'proof': proof,
-            'previous_hash': previous_hash or self.hash(self.chain[-1]),
-        }
+        block = Block(
+            len(self.chain) + 1,
+            time(),
+            self.current_transactions,
+            proof,
+            previous_hash or self.hash(self.chain[-1])
+        )
 
         # Reset the current list of transactions
         self.current_transactions = []
@@ -49,20 +81,16 @@ class Blockchain:
         Returns: 
             int: The index of the Block that will hold this transaction
         """
-        self.current_transactions.append({
-            'sender': sender,
-            'recipient': recipient,
-            'amount': amount,
-        })
+        self.current_transactions.append(Transaction(sender, recipient, amount))
 
-        return self.last_block['index'] + 1
+        return self.last_block.index + 1
 
     @staticmethod
     def hash(block):
         """
         Creates a SHA-256 hash from the given Block.
         """
-        block_string = json.dumps(block, sort_keys=True).encode()
+        block_string = json.dumps(block.to_json(), sort_keys=True).encode()
         return hashlib.sha256(block_string).hexdigest()
 
     @property
@@ -79,7 +107,7 @@ class Blockchain:
 
         idk read the article lmao
         """
-        last_proof = last_block['proof']
+        last_proof = last_block.proof
         last_hash = self.hash(last_block)
 
         proof = 0
@@ -121,11 +149,11 @@ class Blockchain:
             print(f'{block}')
             print("\n-----------\n")
             # Check that the hash of the block is correct
-            if block['previous_hash'] != self.hash(last_block):
+            if block.previous_hash != self.hash(last_block):
                 return False
 
             # Check that the Proof of Work is correct
-            if not self.valid_proof(last_block['proof'], block['proof']):
+            if not self.valid_proof(last_block.proof, block.proof, self.hash(last_block)):
                 return False
 
             last_block = block
@@ -165,3 +193,4 @@ class Blockchain:
             return True
 
         return False
+    
