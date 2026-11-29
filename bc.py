@@ -6,7 +6,8 @@ from urllib.parse import urlparse
 
 
 class Block:
-    def __init__(self, index, time, transactions, proof, previous_hash):
+
+    def __init__(self, index, time, transactions, proof, previous_hash=None):
         self.index = index
         self.timestamp = time
         self.transactions = transactions
@@ -14,10 +15,16 @@ class Block:
         self.previous_hash = previous_hash
 
     def hash(self):
-        block_string = json.dumps(self, sort_keys=True).encode()
-        return hashlib.sha256(block_string).hexdigest    
+        """
+        Creates a SHA-256 hash from the given Block.
+        """
+        block_string = json.dumps(self.to_json(), sort_keys=True).encode()
+        return hashlib.sha256(block_string).hexdigest()
 
     def to_json(self):
+        """
+        Returns dict[string, object]
+        """
         return {
             'index': self.index,
             'timestamp': self.timestamp,
@@ -33,6 +40,9 @@ class Transaction:
         self.amount = amount
 
     def to_json(self):
+        """
+        Returns dict[string, object]
+        """
         return vars(self).copy()
     
 class Blockchain:
@@ -61,7 +71,7 @@ class Blockchain:
             time(),
             self.current_transactions,
             proof,
-            previous_hash or self.hash(self.chain[-1])
+            previous_hash or self.last_block.hash()
         )
 
         # Reset the current list of transactions
@@ -85,13 +95,13 @@ class Blockchain:
 
         return self.last_block.index + 1
 
-    @staticmethod
-    def hash(block):
-        """
-        Creates a SHA-256 hash from the given Block.
-        """
-        block_string = json.dumps(block.to_json(), sort_keys=True).encode()
-        return hashlib.sha256(block_string).hexdigest()
+    # @staticmethod
+    # def hash(block):
+    #     """
+    #     Creates a SHA-256 hash from the given Block.
+    #     """
+    #     block_string = json.dumps(block.to_json(), sort_keys=True).encode()
+    #     return hashlib.sha256(block_string).hexdigest()
 
     @property
     def last_block(self):
@@ -108,7 +118,7 @@ class Blockchain:
         idk read the article lmao
         """
         last_proof = last_block.proof
-        last_hash = self.hash(last_block)
+        last_hash = last_block.hash()
 
         proof = 0
         while self.valid_proof(last_proof, proof, last_hash) is False:
@@ -149,11 +159,11 @@ class Blockchain:
             print(f'{block}')
             print("\n-----------\n")
             # Check that the hash of the block is correct
-            if block.previous_hash != self.hash(last_block):
+            if block.previous_hash != last_block.hash():
                 return False
 
             # Check that the Proof of Work is correct
-            if not self.valid_proof(last_block.proof, block.proof, self.hash(last_block)):
+            if not self.valid_proof(last_block.proof, block.proof, last_block.hash()):
                 return False
 
             last_block = block
@@ -193,4 +203,8 @@ class Blockchain:
             return True
 
         return False
+
+    def register_node(self, address):
+        parsed = urlparse(address)
+        self.nodes.add(parsed.netloc or parsed.path)
     

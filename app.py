@@ -26,7 +26,7 @@ def mine():
     )
 
     # Forge the new Block by adding it to the chain
-    previous_hash = blockchain.hash(last_block)
+    previous_hash = blockchain.last_block.hash()
     block = blockchain.new_block(proof, previous_hash)
 
     response = {
