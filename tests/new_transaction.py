@@ -2,9 +2,9 @@ import requests
 
 # Create a new transaction
 new_transaction = {
-    'sender': 'Alice',
-    'recipient': 'Bob',
-    'amount': 5,
+    'sender': 'd18ffa8830dc41eca803953378dd7688',
+    'recipient': 'd18ffa8830dc41eca803953378dd7688',
+    'amount': 999999999,
 }
 
 # Send the transaction to the server
