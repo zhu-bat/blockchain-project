@@ -1,7 +1,8 @@
 
 import bc
 import uuid
-from flask import Flask, request, jsonify
+from datetime import datetime
+from flask import Flask, request, jsonify, render_template, redirect, url_for
 
 app = Flask(__name__)
 
@@ -10,6 +11,18 @@ node_identifier = str(uuid.uuid4()).replace('-', '')
 
 # Instantiate the Blockchain
 blockchain = bc.Blockchain()
+
+@app.template_filter('datetime')
+def format_datetime(ts):
+    return datetime.fromtimestamp(ts).strftime('%Y-%m-%d %H:%M:%S')
+
+@app.route('/')
+def home():
+    return render_template("chain.html",
+                           chain=[block.to_json() for block in blockchain.chain],
+                           length=len(blockchain.chain))
+
+
 
 @app.route('/mine', methods=['GET'])
 def mine():

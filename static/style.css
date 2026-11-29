@@ -1,0 +1,74 @@
+
+body {
+  font-family: 'Trebuchet MS', sans-serif;
+  display: flex;
+  flex-direction: column;
+  align-items: center;     /* vertical */
+}
+
+h1 {
+    font-size: 56px;
+}
+
+h2 {
+    font-size: 32px;
+}
+
+p {
+    font-size: 18px;
+}
+
+
+/* chain.html */
+
+.header {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  width:100%;
+  height: 150px;
+}
+
+.header h1 {
+    margin: 0px 50px;
+}
+
+.block {
+    outline: 2px solid #000000;
+    width: 750px;
+    padding: 0px 25px 50px 25px;
+    margin: 25px 0px;   
+}
+
+code {
+    font-size: 14px;
+}
+
+.block h2 {
+    text-align: center;
+}
+
+
+
+table, th, td {
+  border:1px solid black;
+
+}
+
+table {
+    text-align: left;
+    width:100%;
+}
+
+th {
+    font-size: 18px;
+}
+
+td {
+    width:300px;
+    font-size:16px;
+}
+
+td.amount {
+    width:100px;
+}

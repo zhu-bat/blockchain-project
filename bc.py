@@ -54,6 +54,13 @@ class Blockchain:
         # Create the genesis block
         self.new_block(previous_hash=1, proof=100)
 
+    @property
+    def last_block(self):
+        """
+        Returns the last Block in the chain
+        """
+        return self.chain[-1]
+    
     def new_block(self, proof, previous_hash=None):
         """
         Create a new Block in the Blockchain
@@ -66,7 +73,7 @@ class Blockchain:
             Block: New Block
         """
         block = Block(
-            len(self.chain) + 1,
+            len(self.chain),
             time(),
             self.current_transactions,
             proof,
@@ -94,20 +101,6 @@ class Blockchain:
 
         return self.last_block.index + 1
 
-    # @staticmethod
-    # def hash(block):
-    #     """
-    #     Creates a SHA-256 hash from the given Block.
-    #     """
-    #     block_string = json.dumps(block.to_json(), sort_keys=True).encode()
-    #     return hashlib.sha256(block_string).hexdigest()
-
-    @property
-    def last_block(self):
-        """
-        Returns the last Block in the chain
-        """
-        return self.chain[-1]
 
     def proof_of_work(self, last_block):
         """
@@ -213,6 +206,10 @@ class Blockchain:
         return False
 
     def register_node(self, address):
+        """
+        Stores the netloc or path of the given address
+        in self.nodes
+        """
         parsed = urlparse(address)
         self.nodes.add(parsed.netloc or parsed.path)
     
