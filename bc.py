@@ -6,7 +6,6 @@ from urllib.parse import urlparse
 
 
 class Block:
-
     def __init__(self, index, time, transactions, proof, previous_hash=None):
         self.index = index
         self.timestamp = time
@@ -171,6 +170,15 @@ class Blockchain:
 
         return True
 
+    @staticmethod
+    def chain_from_json(data):
+        blocks = []
+        for b in data:
+            txs = [Transaction(t['sender'], t['recipient'], t['amount']) for t in b['transactions']]
+            block = Block(b['index'], b['timestamp'], txs, b['proof'], b['previous_hash'])
+            blocks.append(block)
+        return blocks
+    
     def resolve_conflicts(self):
         """
         Resolve conflicts by replacing our chain with the longest one 
@@ -190,7 +198,7 @@ class Blockchain:
 
             if response.status_code == 200:
                 length = response.json()['length']
-                chain = response.json()['chain']
+                chain = self.chain_from_json(response.json()['chain'])
 
                 # Check if the length is longer and if the chain is valid
                 if length > max_length and self.valid_chain(chain):
